@@ -10,8 +10,8 @@ import (
 // --- VARIABLES GLOBALES (Para IPs) ---
 // Por ahora apuntan a "localhost" en distintos puertos para pruebas locales.
 // Cuando pasemos esto a los contenedores, pondremos las IPs reales de las VMs.
-var ipAPI2 = "localhost:8081"
-var ipAPI3 = "localhost:8082"
+var ipAPI2 = "192.168.122.2:8081" // API 2 está en la misma VM1
+var ipAPI3 = "192.168.122.173:8082" // API 3 está en la VM2
 
 // --- ESTRUCTURAS DE DATOS ---
 type HealthResponse struct {

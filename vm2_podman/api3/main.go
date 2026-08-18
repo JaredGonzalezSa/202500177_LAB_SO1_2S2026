@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-var ipAPI1 = "localhost:8080"
-var ipAPI2 = "localhost:8081"
+var ipAPI1 = "192.168.122.2:8080" // API 1 está en la VM1
+var ipAPI2 = "192.168.122.2:8081" // API 2 está en la VM1
 
 type HealthResponse struct {
 	Status    string `json:"status"`

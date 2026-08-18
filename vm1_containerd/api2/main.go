@@ -8,8 +8,8 @@ import (
 )
 
 // Puertos locales para las pruebas (luego se cambiarán por las IPs de las VMs)
-var ipAPI1 = "localhost:8080"
-var ipAPI3 = "localhost:8082"
+var ipAPI1 = "192.168.122.2:8080" // API 1 está en la misma VM1
+var ipAPI3 = "192.168.122.173:8082" // API 3 está en la VM2
 
 type HealthResponse struct {
 	Status    string `json:"status"`
