@@ -30,3 +30,24 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# --- C/C++ y Módulos de Kernel ---
+# Archivos objeto
+*.o
+*.ko
+*.obj
+*.elf
+
+# Archivos de metadatos de módulos de kernel de Linux
+*.mod
+*.mod.c
+*.mod.o
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
+
+# Archivos temporales y de comandos de compilación
+.*.cmd
+.*.flags
