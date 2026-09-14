@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  valkey:
+    image: valkey/valkey:7.2
+    container_name: valkey_db
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data:/data
+    restart: always
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana_dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - valkey
+    restart: always
+
+volumes:
+  valkey_data:
