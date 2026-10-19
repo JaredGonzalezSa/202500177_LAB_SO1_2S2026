@@ -1,0 +1,10 @@
+# Datos locales del registry Zot
+zot/data/
+
+# Compilaciones de Rust y Go
+**/target/
+**/bin/
+
+# Entorno virtual de Python (Locust)
+locust/venv/
+**/__pycache__/

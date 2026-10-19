@@ -1,0 +1,19 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: ./proyecto3/zot/certs/server.crt
+        containerPath: /usr/local/share/ca-certificates/zot.crt
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP
+  - role: worker
+    extraMounts:
+      - hostPath: ./proyecto3/zot/certs/server.crt
+        containerPath: /usr/local/share/ca-certificates/zot.crt
+  - role: worker
+    extraMounts:
+      - hostPath: ./proyecto3/zot/certs/server.crt
+        containerPath: /usr/local/share/ca-certificates/zot.crt
