@@ -1,0 +1,4 @@
+replicaCount: 1
+image:
+  repository: zot-registry:5000/valkey
+  tag: "7.2"

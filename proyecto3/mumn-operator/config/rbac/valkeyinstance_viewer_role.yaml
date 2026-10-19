@@ -1,0 +1,23 @@
+# permissions for end users to view valkeyinstances.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    app.kubernetes.io/name: mumn-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: valkeyinstance-viewer-role
+rules:
+- apiGroups:
+  - mumn.usac.edu.gt
+  resources:
+  - valkeyinstances
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - mumn.usac.edu.gt
+  resources:
+  - valkeyinstances/status
+  verbs:
+  - get

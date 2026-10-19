@@ -1,0 +1,7 @@
+apiVersion: mumn.usac.edu.gt/v1alpha1
+kind: ValkeyInstance
+metadata:
+  name: valkey-db
+  namespace: mumn-k8s
+spec:
+  replicaCount: 1
