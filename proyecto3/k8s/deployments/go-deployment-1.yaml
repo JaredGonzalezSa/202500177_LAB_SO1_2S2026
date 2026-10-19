@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-deployment-1
+  namespace: mumn-k8s
+  labels:
+    app: go-deployment-1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-deployment-1
+  template:
+    metadata:
+      labels:
+        app: go-deployment-1
+    spec:
+      imagePullSecrets:
+        - name: zot-auth
+      containers:
+        # CONTENEDOR 1: Recibe HTTP desde la API de Rust
+        - name: api-rest
+          image: zot-registry:5000/go-dep1:v1
+          imagePullPolicy: Always
+          command: ["/app/go-dep1"]
+          env:
+            - name: ROLE
+              value: "rest"
+          ports:
+            - containerPort: 8081
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+              
+        # CONTENEDOR 2: Recibe de localhost y envía gRPC al Deployment 2
+        - name: grpc-client
+          image: zot-registry:5000/go-dep1:v1
+          imagePullPolicy: Always
+          command: ["/app/go-dep1"]
+          env:
+            - name: ROLE
+              value: "client"
+            - name: GRPC_SERVER_ADDR
+              value: "go-deployment-2-svc:50051"
+          ports:
+            - containerPort: 8082
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-deployment-1-svc
+  namespace: mumn-k8s
+spec:
+  selector:
+    app: go-deployment-1
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 8081

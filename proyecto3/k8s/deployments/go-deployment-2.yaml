@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-deployment-2
+  namespace: mumn-k8s
+  labels:
+    app: go-deployment-2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-deployment-2
+  template:
+    metadata:
+      labels:
+        app: go-deployment-2
+    spec:
+      imagePullSecrets:
+        - name: zot-auth
+      containers:
+        # CONTENEDOR 1: gRPC Server
+        - name: grpc-server
+          image: zot-registry:5000/go-dep2:v1
+          imagePullPolicy: Always
+          command: ["/app/go-dep2"]
+          env:
+            - name: ROLE
+              value: "server"
+          ports:
+            - containerPort: 50051
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+              
+        # CONTENEDOR 2: RabbitMQ Writer
+        - name: rabbitmq-writer
+          image: zot-registry:5000/go-dep2:v1
+          imagePullPolicy: Always
+          command: ["/app/go-dep2"]
+          env:
+            - name: ROLE
+              value: "writer"
+            - name: RABBITMQ_URL
+              value: "amqp://guest:guest@rabbitmq-svc:5672/"
+          ports:
+            - containerPort: 8083
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-deployment-2-svc
+  namespace: mumn-k8s
+spec:
+  selector:
+    app: go-deployment-2
+  ports:
+    - protocol: TCP
+      port: 50051
+      targetPort: 50051

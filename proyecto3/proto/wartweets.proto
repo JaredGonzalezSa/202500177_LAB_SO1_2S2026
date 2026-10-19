@@ -1,0 +1,31 @@
+syntax = "proto3";
+package wartweets;
+option go_package = "./proto";
+
+// Mensaje que se enviará con los datos del reporte militar
+message WarReportRequest {
+  Countries country = 1;
+  int32 warplanes_in_air = 2;
+  int32 warships_in_water = 3;
+  string timestamp = 4;
+}
+
+// Lista de los únicos posibles países aceptados por el proyecto
+enum Countries {
+  countries_unknown = 0;
+  usa = 1;
+  rus = 2;
+  chn = 3;
+  esp = 4;
+  gtm = 5;
+}
+
+// Respuesta del servidor gRPC
+message WarReportResponse {
+  string status = 1;
+}
+
+// Servicio gRPC que conectará Go Deployment 1 con Go Deployment 2
+service WarReportService {
+  rpc SendReport (WarReportRequest) returns (WarReportResponse);
+}
