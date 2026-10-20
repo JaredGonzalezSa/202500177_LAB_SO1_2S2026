@@ -38,26 +38,28 @@
 Cuando llegues al laboratorio y enciendas tu laptop, abre tu terminal y ejecuta los siguientes comandos en orden:
 
 ### Paso 1.1: Iniciar los Contenedores Docker (Kind y Zot)
+Ejecuta directamente:
 ```bash
-# 1. Asegurar grupo de docker
-newgrp docker
-
-# 2. Iniciar los 3 nodos de Kubernetes y el Registry Zot
+# 1. Iniciar los 3 nodos de Kubernetes y el Registry Zot
 docker start zot-registry mumn-k8s-control-plane mumn-k8s-worker mumn-k8s-worker2
+
+# 2. Esperar 8 segundos a que el kube-apiserver dentro del contenedor esté listo
+sleep 8
 ```
-*Espera 10 segundos a que los nodos inicialicen.*
 
 ### Paso 1.2: Verificar Estado del Clúster y Pods
 ```bash
-# Verificar que los 3 nodos estén en Ready
+# 1. Verificar que los 3 nodos estén en Ready
 kubectl get nodes -o wide
 
-# Verificar que todos los pods estén en estado Running
+# 2. Reiniciar deployments para que todos sincronicen inmediatamente
+kubectl rollout restart deployment -n mumn-k8s
+
+# 3. Esperar 10 segundos y verificar que todos los pods estén en estado Running
+sleep 10
 kubectl get pods -n mumn-k8s
 ```
-> [!TIP]
-> Si tras encender la laptop algún pod de Rust o Go aparece temporalmente en `CrashLoopBackOff` por el orden de inicio de RabbitMQ, reinténtalo rápidamente con:
-> `kubectl rollout restart deployment -n mumn-k8s`
+*(Todos los pods: `api-rust`, `go-consumer`, `go-deployment-1`, `go-deployment-2`, `grafana-server`, `rabbitmq`, `valkey-db-valkey` deben mostrar `Running`).*
 
 ### Paso 1.3: Asignar la IP al Gateway API (Garantizar Programmed: True)
 Para que el Gateway API responda de inmediato en local:
