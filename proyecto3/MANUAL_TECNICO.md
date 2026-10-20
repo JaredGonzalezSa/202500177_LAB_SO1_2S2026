@@ -20,54 +20,54 @@ El sistema implementa una arquitectura desacoplada de microservicios distribuido
 
 ```mermaid
 flowchart TD
-    subgraph Generacion_Carga [Generación de Tráfico]
-        Locust[Locust Load Tester<br/>locustfile.py]
+    subgraph Generacion_Carga ["Generación de Tráfico"]
+        Locust["Locust Load Tester<br/>locustfile.py"]
     end
 
-    subgraph Entrada_Segura [Capa de Exposición Gateway API]
-        Gateway[Envoy Gateway<br/>mumn-gateway]
-        HTTPRoute[HTTPRoute: /grpc-202500177<br/>mumn-http-route]
+    subgraph Entrada_Segura ["Capa de Exposición Gateway API"]
+        Gateway["Envoy Gateway<br/>mumn-gateway"]
+        HTTPRoute["HTTPRoute: /grpc-202500177<br/>mumn-http-route"]
     end
 
-    subgraph Ingesta_Escalable [Microservicios de Ingesta]
-        RustAPI[API REST en Rust<br/>actix-web | HPA 1-3 Réplicas]
-        GoDep1[Go Deployment 1<br/>Pod con 2 Contenedores:<br/>1. api-rest HTTP<br/>2. grpc-client Go]
-        GoDep2[Go Deployment 2<br/>Pod con 2 Contenedores:<br/>1. grpc-server Go<br/>2. rabbitmq-writer Go]
+    subgraph Ingesta_Escalable ["Microservicios de Ingesta"]
+        RustAPI["API REST en Rust<br/>actix-web - HPA 1 a 3 Réplicas"]
+        GoDep1["Go Deployment 1<br/>Pod con 2 Contenedores:<br/>1. api-rest HTTP<br/>2. grpc-client Go"]
+        GoDep2["Go Deployment 2<br/>Pod con 2 Contenedores:<br/>1. grpc-server Go<br/>2. rabbitmq-writer Go"]
     end
 
-    subgraph Mensajeria [Message Broker]
-        RabbitMQ[(RabbitMQ Broker<br/>Cola: mumn_queue)]
+    subgraph Mensajeria ["Message Broker"]
+        RabbitMQ[("RabbitMQ Broker<br/>Cola: mumn_queue")]
     end
 
-    subgraph Consumo_Persistencia [Consumo y Base de Datos]
-        GoConsumer[Go Consumer Deployment<br/>Procesador de Métricas]
-        Valkey[(Valkey In-Memory DB<br/>Desplegado por Operador con PVC)]
+    subgraph Consumo_Persistencia ["Consumo y Base de Datos"]
+        GoConsumer["Go Consumer Deployment<br/>Procesador de Métricas"]
+        Valkey[("Valkey In-Memory DB<br/>Desplegado por Operador con PVC")]
     end
 
-    subgraph Visualizacion [Observabilidad]
-        Grafana[Grafana Dashboard<br/>Desplegado por Operador<br/>Datasource: Valkey]
+    subgraph Visualizacion ["Observabilidad"]
+        Grafana["Grafana Dashboard<br/>Desplegado por Operador<br/>Datasource: Valkey"]
     end
 
-    subgraph Seguridad [Seguridad en Tiempo Real]
-        Falco[Falco DaemonSet eBPF<br/>Regla: MUMN Sensitive Nuclear Codes]
+    subgraph Seguridad ["Seguridad en Tiempo Real"]
+        Falco["Falco DaemonSet eBPF<br/>Regla: MUMN Sensitive Nuclear Codes"]
     end
 
-    subgraph Registry_Externo [OCI Registry]
-        Zot[Zot Container Registry<br/>HTTPS + Auth + OCI Artifacts]
+    subgraph Registry_Externo ["OCI Registry"]
+        Zot["Zot Container Registry<br/>HTTPS + Auth + OCI Artifacts"]
     end
 
-    Locust -->|HTTP POST JSON| Gateway
+    Locust -->|"HTTP POST JSON"| Gateway
     Gateway --> HTTPRoute
     HTTPRoute --> RustAPI
-    RustAPI -->|HTTP REST| GoDep1
-    GoDep1 -->|gRPC Protobuf| GoDep2
-    GoDep2 -->|AMQP Pub| RabbitMQ
-    RabbitMQ -->|AMQP Sub| GoConsumer
-    GoConsumer -->|TCP RESP3| Valkey
-    Valkey -->|Query CLI & Ranges| Grafana
-    RustAPI -.->|Syscall audit| Falco
-    Zot -.->|Docker Pull Images| Ingesta_Escalable
-    Zot -.->|OCI Artifact Pull| Locust
+    RustAPI -->|"HTTP REST"| GoDep1
+    GoDep1 -->|"gRPC Protobuf"| GoDep2
+    GoDep2 -->|"AMQP Pub"| RabbitMQ
+    RabbitMQ -->|"AMQP Sub"| GoConsumer
+    GoConsumer -->|"TCP RESP3"| Valkey
+    Valkey -->|"Query CLI y Ranges"| Grafana
+    RustAPI -.->|"Syscall audit"| Falco
+    Zot -.->|"Docker Pull Images"| Ingesta_Escalable
+    Zot -.->|"OCI Artifact Pull"| Locust
 ```
 
 ---
