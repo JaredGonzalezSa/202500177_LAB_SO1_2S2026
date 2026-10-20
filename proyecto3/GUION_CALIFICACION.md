@@ -260,7 +260,7 @@ kubectl get httproute mumn-http-route -n mumn-k8s -o yaml | grep dapr-202500177
 ```bash
 curl -fsS -X POST http://localhost:8080/dapr-202500177 \
   -H "Content-Type: application/json" \
-  -d '{"country":"ESP","warplanes":50,"warships":25,"timestamp":"2026-10-20T12:00:00Z"}'
+  -d '{"country":"ESP","warplanes_in_air":50,"warships_in_water":25,"timestamp":"2026-10-20T12:00:00Z"}'
 ```
 * **Salida esperada:** JSON con `{"status":"Enviado al flujo Dapr", ...}`.
 * **Ver el log en la API Rust:**
