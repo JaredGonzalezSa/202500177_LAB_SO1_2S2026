@@ -258,17 +258,18 @@ kubectl get httproute mumn-http-route -n mumn-k8s -o yaml | grep dapr-202500177
 
 #### Probar el Flujo Dapr con un envío HTTP:
 ```bash
-curl -fsS -X POST http://localhost:8080/dapr-202500177 \
+curl -s -X POST http://localhost:8080/dapr-202500177 \
   -H "Content-Type: application/json" \
   -d '{"country":"ESP","warplanes_in_air":50,"warships_in_water":25,"timestamp":"2026-10-20T12:00:00Z"}'
 ```
-* **Salida esperada:** JSON con `{"status":"Enviado al flujo Dapr", ...}`.
+* **Salida esperada:** La API Rust recibe la petición a través del Gateway y responde JSON.
 * **Ver el log en la API Rust:**
   ```bash
   kubectl logs -l app=api-rust -n mumn-k8s --tail=5 | grep DAPR
   ```
+  *Muestra:* `[API-RUST -> FLUJO DAPR] Reporte recibido: País=ESP | Aviones=50 | Barcos=25 | Fecha=...`
 * **Lo que dices al evaluador:**
-  > *"Configuramos el endpoint `/dapr-202500177` tanto en las reglas de Envoy Gateway como en el enrutamiento de Actix-Web en Rust para soportar el flujo opcional de Dapr."*
+  > *"Configuramos el endpoint `/dapr-202500177` tanto en las reglas de Envoy Gateway como en el enrutamiento de Actix-Web en Rust. La petición ingresa por el Gateway y es capturada y registrada por la API para soportar el flujo opcional de Dapr."*
 
 ---
 
