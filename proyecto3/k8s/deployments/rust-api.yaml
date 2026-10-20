@@ -19,7 +19,7 @@ spec:
         - name: zot-auth
       containers:
         - name: api-rust
-          image: zot-registry:5000/api-rust:v1
+          image: zot-registry:5000/api-rust:v2
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

@@ -1,0 +1,401 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#5794F2", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#5794F2", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats max_warplanes", "refId": "A", "type": "cli"}],
+      "title": "Max. Aviones en Aire",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#5794F2", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#5794F2", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats min_warplanes", "refId": "A", "type": "cli"}],
+      "title": "Min. Aviones en Aire",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#73BF69", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#73BF69", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats max_warships", "refId": "A", "type": "cli"}],
+      "title": "Max. Barcos en Mar",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#73BF69", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#73BF69", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats min_warships", "refId": "A", "type": "cli"}],
+      "title": "Min. Barcos en Mar",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#5794F2", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#5794F2", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 5},
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats mode_warplanes", "refId": "A", "type": "cli"}],
+      "title": "Moda de Aviones en Aire",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#73BF69", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#73BF69", "value": null}]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 5},
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [{"query": "HGET global_stats mode_warships", "refId": "A", "type": "cli"}],
+      "title": "Moda de Barcos en Mar",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#5794F2", "mode": "fixed"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#5794F2", "value": null}]},
+          "unit": "short"
+        },
+        "overrides": [
+          {"matcher": {"id": "byFrameRefID", "options": "ESP"}, "properties": [{"id": "displayName", "value": "1. ESP"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "USA"}, "properties": [{"id": "displayName", "value": "2. USA"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "CHN"}, "properties": [{"id": "displayName", "value": "3. CHN"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "GTM"}, "properties": [{"id": "displayName", "value": "4. GTM"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "RUS"}, "properties": [{"id": "displayName", "value": "5. RUS"}]}
+        ]
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 5},
+      "id": 7,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "targets": [
+        {"query": "ZSCORE top_warplanes_country esp", "refId": "ESP", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country usa", "refId": "USA", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country chn", "refId": "CHN", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country gtm", "refId": "GTM", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country rus", "refId": "RUS", "type": "cli"}
+      ],
+      "title": "Top 5 Países: Aviones en Aire",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#73BF69", "mode": "fixed"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#73BF69", "value": null}]},
+          "unit": "short"
+        },
+        "overrides": [
+          {"matcher": {"id": "byFrameRefID", "options": "ESP"}, "properties": [{"id": "displayName", "value": "1. ESP"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "USA"}, "properties": [{"id": "displayName", "value": "2. USA"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "CHN"}, "properties": [{"id": "displayName", "value": "3. CHN"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "GTM"}, "properties": [{"id": "displayName", "value": "4. GTM"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "RUS"}, "properties": [{"id": "displayName", "value": "5. RUS"}]}
+        ]
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 5},
+      "id": 8,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "targets": [
+        {"query": "ZSCORE top_warships_country esp", "refId": "ESP", "type": "cli"},
+        {"query": "ZSCORE top_warships_country usa", "refId": "USA", "type": "cli"},
+        {"query": "ZSCORE top_warships_country chn", "refId": "CHN", "type": "cli"},
+        {"query": "ZSCORE top_warships_country gtm", "refId": "GTM", "type": "cli"},
+        {"query": "ZSCORE top_warships_country rus", "refId": "RUS", "type": "cli"}
+      ],
+      "title": "Top 5 Países: Barcos en Mar",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "description": "Estudiante: Carlos González | Carnet: 202500177 | Terminación 7 = ESP",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"fixedColor": "#E02F44", "mode": "fixed"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#E02F44", "value": null}]},
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 7, "x": 0, "y": 11},
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "text": {
+          "titleSize": 18,
+          "valueSize": 48
+        },
+        "textMode": "auto"
+      },
+      "targets": [{"query": "HGET reports_by_country esp", "refId": "A", "type": "cli"}],
+      "title": "PAÍS: ESP (#202500177) - Total Reportes",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "planes"},
+            "properties": [
+              {"id": "displayName", "value": "Aviones en Aire"},
+              {"id": "color", "value": {"fixedColor": "#5794F2", "mode": "fixed"}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "ships"},
+            "properties": [
+              {"id": "displayName", "value": "Barcos en Mar"},
+              {"id": "color", "value": {"fixedColor": "#73BF69", "mode": "fixed"}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "data"},
+            "properties": [
+              {"id": "custom.hideFrom", "value": {"legend": true, "tooltip": true, "viz": true}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "$streamId"},
+            "properties": [
+              {"id": "custom.hideFrom", "value": {"legend": true, "tooltip": true, "viz": true}}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 9, "w": 17, "x": 7, "y": 11},
+      "id": 10,
+      "options": {
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [
+        {
+          "command": "xrange",
+          "count": 100,
+          "end": "+",
+          "keyName": "reports_stream_esp",
+          "refId": "A",
+          "start": "-",
+          "type": "command"
+        }
+      ],
+      "title": "Evolución Temporal del Tráfico - ESP (España)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {"unit": "short"},
+        "overrides": [
+          {"matcher": {"id": "byFrameRefID", "options": "ESP"}, "properties": [{"id": "displayName", "value": "ESP (España)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "USA"}, "properties": [{"id": "displayName", "value": "USA (EE.UU.)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "RUS"}, "properties": [{"id": "displayName", "value": "RUS (Rusia)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "CHN"}, "properties": [{"id": "displayName", "value": "CHN (China)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "GTM"}, "properties": [{"id": "displayName", "value": "GTM (Guatemala)"}]}
+        ]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "id": 11,
+      "options": {
+        "legend": {"displayMode": "list", "placement": "right", "values": ["value", "percent"]},
+        "pieType": "pie",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "tooltip": {"mode": "single", "sort": "desc"}
+      },
+      "targets": [
+        {"query": "ZSCORE top_warplanes_country esp", "refId": "ESP", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country usa", "refId": "USA", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country rus", "refId": "RUS", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country chn", "refId": "CHN", "type": "cli"},
+        {"query": "ZSCORE top_warplanes_country gtm", "refId": "GTM", "type": "cli"}
+      ],
+      "title": "Distribución por País: Aviones en Aire",
+      "type": "piechart"
+    },
+    {
+      "datasource": {"type": "redis-datasource", "uid": "valkey"},
+      "fieldConfig": {
+        "defaults": {"unit": "short"},
+        "overrides": [
+          {"matcher": {"id": "byFrameRefID", "options": "ESP"}, "properties": [{"id": "displayName", "value": "ESP (España)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "USA"}, "properties": [{"id": "displayName", "value": "USA (EE.UU.)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "RUS"}, "properties": [{"id": "displayName", "value": "RUS (Rusia)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "CHN"}, "properties": [{"id": "displayName", "value": "CHN (China)"}]},
+          {"matcher": {"id": "byFrameRefID", "options": "GTM"}, "properties": [{"id": "displayName", "value": "GTM (Guatemala)"}]}
+        ]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "id": 12,
+      "options": {
+        "legend": {"displayMode": "list", "placement": "right", "values": ["value", "percent"]},
+        "pieType": "pie",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "tooltip": {"mode": "single", "sort": "desc"}
+      },
+      "targets": [
+        {"query": "ZSCORE top_warships_country esp", "refId": "ESP", "type": "cli"},
+        {"query": "ZSCORE top_warships_country usa", "refId": "USA", "type": "cli"},
+        {"query": "ZSCORE top_warships_country rus", "refId": "RUS", "type": "cli"},
+        {"query": "ZSCORE top_warships_country chn", "refId": "CHN", "type": "cli"},
+        {"query": "ZSCORE top_warships_country gtm", "refId": "GTM", "type": "cli"}
+      ],
+      "title": "Distribución por País: Barcos en Mar",
+      "type": "piechart"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["mumn-k8s", "valkey", "202500177"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "M.U.M.N.K8s - Monitoreo Militar (202500177 - ESP)",
+  "uid": "mumn-k8s",
+  "version": 11
+}

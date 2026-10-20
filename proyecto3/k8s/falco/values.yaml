@@ -1,0 +1,25 @@
+driver:
+  kind: modern_ebpf
+  modernEbpf:
+    leastPrivileged: false
+
+falco:
+  json_output: true
+  json_include_output_property: true
+  watch_config_files: false
+  stdout_output:
+    enabled: true
+
+customRules:
+  mumn-rules.yaml: |-
+    - rule: MUMN Sensitive Nuclear Codes Read
+      desc: Detect reads of the protected M.U.M.N.K8s file inside a container
+      condition: >
+        open_read and container
+        and fd.name=/app/secretos/codigos_nucleares.txt
+      output: >
+        MUMN sensitive file read
+        (user=%user.name uid=%user.uid command=%proc.cmdline
+        file=%fd.name container=%container.name image=%container.image.repository)
+      priority: WARNING
+      tags: [mumn, filesystem, secrets]

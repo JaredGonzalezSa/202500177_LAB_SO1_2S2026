@@ -1,0 +1,27 @@
+# permissions for end users to edit grafanainstances.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    app.kubernetes.io/name: mumn-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: grafanainstance-editor-role
+rules:
+- apiGroups:
+  - mumn.usac.edu.gt
+  resources:
+  - grafanainstances
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - mumn.usac.edu.gt
+  resources:
+  - grafanainstances/status
+  verbs:
+  - get

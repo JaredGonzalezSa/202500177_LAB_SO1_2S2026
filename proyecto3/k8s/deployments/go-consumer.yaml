@@ -19,7 +19,7 @@ spec:
         - name: zot-auth
       containers:
         - name: go-consumer
-          image: zot-registry:5000/go-consumer:v1
+          image: zot-registry:5000/go-consumer:v5
           imagePullPolicy: Always
           resources:
             requests:

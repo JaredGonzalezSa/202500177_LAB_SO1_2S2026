@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-server
+  namespace: mumn-k8s
+  labels:
+    app: grafana-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana-server
+  template:
+    metadata:
+      labels:
+        app: grafana-server
+    spec:
+      imagePullSecrets:
+        - name: zot-auth
+      containers:
+        - name: grafana
+          image: zot-registry:5000/grafana:11.2
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin123"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-server-svc
+  namespace: mumn-k8s
+spec:
+  selector:
+    app: grafana-server
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000

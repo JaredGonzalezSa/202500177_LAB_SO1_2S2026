@@ -20,7 +20,7 @@ spec:
       containers:
         # CONTENEDOR 1: gRPC Server
         - name: grpc-server
-          image: zot-registry:5000/go-dep2:v1
+          image: zot-registry:5000/go-dep2:v2
           imagePullPolicy: Always
           command: ["/app/go-dep2"]
           env:
@@ -38,7 +38,7 @@ spec:
               
         # CONTENEDOR 2: RabbitMQ Writer
         - name: rabbitmq-writer
-          image: zot-registry:5000/go-dep2:v1
+          image: zot-registry:5000/go-dep2:v2
           imagePullPolicy: Always
           command: ["/app/go-dep2"]
           env:

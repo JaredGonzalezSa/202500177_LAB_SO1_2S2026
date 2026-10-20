@@ -7,4 +7,5 @@ zot/data/
 
 # Entorno virtual de Python (Locust)
 locust/venv/
+venv-locust/
 **/__pycache__/

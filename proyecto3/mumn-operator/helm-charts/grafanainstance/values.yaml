@@ -1,0 +1,4 @@
+replicaCount: 1
+image:
+  repository: zot-registry:5000/grafana
+  tag: "11.2"

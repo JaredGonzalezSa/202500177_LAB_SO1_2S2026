@@ -1,4 +1,5 @@
 ## Append samples of your project ##
 resources:
 - mumn_v1alpha1_valkeyinstance.yaml
+- mumn_v1alpha1_grafanainstance.yaml
 # +kubebuilder:scaffold:manifestskustomizesamples

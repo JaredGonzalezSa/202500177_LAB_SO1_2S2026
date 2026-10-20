@@ -20,7 +20,7 @@ spec:
       containers:
         # CONTENEDOR 1: Recibe HTTP desde la API de Rust
         - name: api-rest
-          image: zot-registry:5000/go-dep1:v1
+          image: zot-registry:5000/go-dep1:v2
           imagePullPolicy: Always
           command: ["/app/go-dep1"]
           env:
@@ -38,7 +38,7 @@ spec:
               
         # CONTENEDOR 2: Recibe de localhost y envía gRPC al Deployment 2
         - name: grpc-client
-          image: zot-registry:5000/go-dep1:v1
+          image: zot-registry:5000/go-dep1:v2
           imagePullPolicy: Always
           command: ["/app/go-dep1"]
           env:

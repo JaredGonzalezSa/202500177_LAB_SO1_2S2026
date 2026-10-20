@@ -3,4 +3,5 @@
 # It should be run by config/default
 resources:
 - bases/mumn.usac.edu.gt_valkeyinstances.yaml
+- bases/mumn.usac.edu.gt_grafanainstances.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
