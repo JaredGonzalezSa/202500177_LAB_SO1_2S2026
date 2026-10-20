@@ -1,282 +1,362 @@
 # Guión Paso a Paso para el Día de la Calificación Presencial (M.U.M.N.K8s)
 
-**Curso:** Sistemas Operativos 1  
+**Curso:** Sistemas Operativos 1 - USAC  
 **Estudiante:** Carlos Alfonzo Jared González Sagastume  
 **Carnet:** `202500177`  
-**País Asignado:** `ESP` (España) — *Asignado por terminación 7 según enunciado pág. 12*  
-**Ruta Principal:** `/grpc-202500177`  
-**Modalidad:** Local con Kind + Zot en Docker + Envoy Gateway (Autorizado por Auxiliares)  
+**País Asignado:** `ESP` (España) — *Asignado por terminación 7 según enunciado oficial*  
+**Ruta Principal Gateway API:** `/grpc-202500177`  
+**Ruta Extra (Dapr):** `/dapr-202500177`  
+**Modalidad de Despliegue:** Local con Kind (Clúster multi-nodo k8s v1.32) + Registry Zot con HTTPS en Docker + Envoy Gateway (Configuración local aprobada para desarrollo)
 
 ---
 
 > [!IMPORTANT]
 > **REGLA DE ORO DE LA GUÍA OFICIAL:**
-> *"Todo el sistema debe estar completamente desplegado y funcionando ANTES de iniciar el bloque de su grupo. No se permite compilar, desplegar o levantar servicios durante el turno."*
-> Sigue este guión 15 minutos antes de tu turno para tener todo encendido y listo.
+> *"Todo el sistema debe estar completamente desplegado y funcionando ANTES de iniciar el bloque del grupo (30 minutos por bloque de 8 alumnos). No se permite compilar, desplegar o levantar servicios durante el turno."*
+> Sigue este guión **15 minutos antes** de tu turno para tener todo encendido, probado y con las pestañas listas.
 
 ---
 
-## PARTE 1: Cómo Encender Todo desde Cero (15 Minutos Antes)
+## ÍNDICE DEL GUIÓN
+1. [Parte 1: Cómo Encender Todo desde Cero el Día de la Calificación](#parte-1-cómo-encender-todo-desde-cero-el-día-de-la-calificación-15-minutos-antes)
+2. [Parte 2: Preparación de las 4 Pantallas Previas Obligatorias](#parte-2-preparación-de-las-4-pantallas-previas-obligatorias)
+3. [Parte 3: Las 4 Vueltas de Calificación Presencial (Paso a Paso con Guión Oral)](#parte-3-las-4-vueltas-de-calificación-presencial)
+   - [Vuelta 1: Infraestructura, Registry Zot y Gateway API](#vuelta-1-infraestructura-registry-zot-y-gateway-api-5-minutos)
+   - [Vuelta 2: Carga con Locust, API REST Rust, gRPC y HPA](#vuelta-2-carga-con-locust-api-rest-rust-grpc-clientserver-go-y-hpa-5-minutos)
+   - [Vuelta 3: Broker RabbitMQ, Consumer y Operator SDK Helm](#vuelta-3-broker-rabbitmq-consumer-y-operator-sdk-helm-based-5-minutos)
+   - [Vuelta 4: Dashboard en Grafana, Falco y Puntos Extra](#vuelta-4-dashboard-en-grafana-falco-y-puntos-extra-8-minutos)
+4. [Parte 4: Puntos Extra - Flujo con Dapr (/dapr-202500177)](#parte-4-puntos-extra---flujo-con-dapr-dapr-202500177)
+5. [Parte 5: Demostración de Seguridad en Vivo con Falco](#parte-5-demostración-de-seguridad-en-vivo-con-falco-15-puntos)
+6. [Parte 6: Banco de Preguntas Técnicas y Respuestas Clave](#parte-6-banco-de-preguntas-técnicas-y-respuestas-clave)
+7. [Parte 7: Tabla de Penalizaciones Críticas y Distribución de Puntos](#parte-7-tabla-de-penalizaciones-críticas-y-distribución-de-puntos)
+8. [Parte 8: Cómo Apagar Todo de Forma Segura (Para Ahorrar Batería/Recursos)](#parte-8-cómo-apagar-todo-de-forma-segura)
 
-Cuando prendas tu computadora en el laboratorio de la universidad, abre una terminal y sigue estos sencillos pasos:
+---
 
-### Paso 1.1: Verificar que Docker y los Contenedores Base Estén Activos
+## PARTE 1: Cómo Encender Todo desde Cero el Día de la Calificación (15 Minutos Antes)
+
+Cuando llegues al laboratorio y enciendas tu laptop, abre tu terminal y ejecuta los siguientes comandos en orden:
+
+### Paso 1.1: Iniciar los Contenedores Docker (Kind y Zot)
 ```bash
-# 1. Asegurar permisos de docker
+# 1. Asegurar grupo de docker
 newgrp docker
 
-# 2. Ver los contenedores de Kind y Zot
-docker ps
-```
-*Si tu computadora se apagó o reinició y los contenedores de Kind están detenidos, inícialos con:*
-```bash
+# 2. Iniciar los 3 nodos de Kubernetes y el Registry Zot
 docker start zot-registry mumn-k8s-control-plane mumn-k8s-worker mumn-k8s-worker2
 ```
+*Espera 10 segundos a que los nodos inicialicen.*
 
-### Paso 1.2: Verificar el Estado de Kubernetes
+### Paso 1.2: Verificar Estado del Clúster y Pods
 ```bash
 # Verificar que los 3 nodos estén en Ready
 kubectl get nodes -o wide
 
-# Verificar que todos los pods estén en Running
+# Verificar que todos los pods estén en estado Running
 kubectl get pods -n mumn-k8s
 ```
-*(Si algún pod de Go o Rust dice `Error` o `CrashLoop` tras reiniciar la laptop, reinícialo rápido con: `kubectl rollout restart deployment -n mumn-k8s`).*
+> [!TIP]
+> Si tras encender la laptop algún pod de Rust o Go aparece temporalmente en `CrashLoopBackOff` por el orden de inicio de RabbitMQ, reinténtalo rápidamente con:
+> `kubectl rollout restart deployment -n mumn-k8s`
 
 ### Paso 1.3: Asignar la IP al Gateway API (Garantizar Programmed: True)
-Para que el Gateway API responda de inmediato:
+Para que el Gateway API responda de inmediato en local:
 ```bash
 kubectl patch svc -n envoy-gateway-system \
   $(kubectl get svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=mumn-gateway -o jsonpath='{.items[0].metadata.name}') \
   --subresource=status --type='merge' -p '{"status":{"loadBalancer":{"ingress":[{"ip":"172.19.0.2"}]}}}'
 ```
-*Comprueba con:* `kubectl get gateway,httproute -n mumn-k8s` *(Debe decir `PROGRAMMED: True`).*
+*Comprueba con:* `kubectl get gateway,httproute -n mumn-k8s` *(Debe indicar `PROGRAMMED: True`).*
 
-### Paso 1.4: Abrir los Servicios para el Navegador (2 Terminales)
+### Paso 1.4: Abrir Servicios para el Navegador (2 Terminales en Fondo o Pestañas)
 
-* **Terminal A (Para Grafana):**
+* **Terminal A (Túnel para Grafana):**
   ```bash
   kubectl port-forward -n mumn-k8s svc/grafana-server-svc 3000:3000
   ```
-  *(Deja esta terminal abierta y minimizada).*
+  *(Deja esta terminal corriendo).*
 
-* **Terminal B (Para la Interfaz Web de Locust):**
+* **Terminal B (Servidor Web de Locust):**
   ```bash
   cd ~/USAC/SO1/202500177_LAB_SO1_2S2026/proyecto3
   source venv-locust/bin/activate
   locust -f locustfile.py --host=http://localhost:8080
   ```
-  *(Deja esta terminal abierta y minimizada).*
+  *(Deja esta terminal corriendo).*
 
 ---
 
-## PARTE 2: Preparación de Pantallas Previas (Antes de que se Acerque el Auxiliar)
+## PARTE 2: Preparación de las 4 Pantallas Previas Obligatorias
 
-Antes del ingreso de tu turno, debes tener preparadas en tu pantalla exactamente estas pestañas:
+Según la sección 2 del documento oficial de calificación, antes de que el auxiliar pase a tu fila debes tener listas en tu pantalla:
 
-1. **Pestaña de Terminal Principal:**
-   - Ubicada en: `~/USAC/SO1/202500177_LAB_SO1_2S2026/proyecto3`.
-   - Limpia (`clear`), lista para que el evaluador te pida comandos.
-
-2. **Pestaña de Navegador 1 (Locust):**
-   - URL: `http://localhost:8089`
-   - Parámetros listos para dar clic:
-     - **Number of users:** `20`
-     - **Spawn rate:** `5`
-     - **Host:** `http://localhost:8080`
-
-3. **Pestaña de Navegador 2 (Zot Registry):**
-   - URL: `https://localhost:5000/v2/_catalog`
-   - Si pide credenciales: Usuario `admin`, Contraseña `admin123`.
-   - Se verán todos los repositorios: `api-rust`, `go-consumer`, `go-dep1`, `go-dep2`, `grafana`, `military-input`, `mumn-operator`, `rabbitmq`, `valkey`.
-
-4. **Pestaña de Navegador 3 (Grafana Dashboard):**
-   - URL: `http://localhost:3000/d/mumn-k8s`
-   - Inicia sesión con `admin` / `admin123`.
-   - Pon el auto-refresh arriba a la derecha en **`5s`** y el rango de tiempo en **`Last 15 minutes`**.
+| # | Ventana / Pestaña | Ubicación / URL | Estado Requerido |
+|---|---|---|---|
+| 1 | **Terminal de Comandos** | `~/USAC/SO1/.../proyecto3` | Pantalla limpia (`clear`), `kubectl` apuntando a `mumn-k8s`. |
+| 2 | **Navegador: Pestaña 1** | `http://localhost:8089` | Interfaz de **Locust** lista con: Users: `20`, Spawn: `5`, Host: `http://localhost:8080`. |
+| 3 | **Navegador: Pestaña 2** | `https://localhost:5000/v2/_catalog` | **Zot Registry** mostrando los 9 repositorios/imágenes. Credenciales: `admin` / `admin123`. |
+| 4 | **Navegador: Pestaña 3** | `http://localhost:3000/d/mumn-k8s` | **Dashboard de Grafana** cargado. Credenciales: `admin` / `admin123`. Auto-refresh en `5s`, rango `Last 15 minutes`. |
 
 ---
 
-## PARTE 3: Guión de Calificación en Vivo (Las 4 Vueltas)
-
-Cuando el auxiliar pase a tu lugar para calificar, sigue este guión vuelta por vuelta:
+## PARTE 3: Las 4 Vueltas de Calificación Presencial
 
 ---
 
-### 🔹 VUELTA 1: Infraestructura GCP / Kind, Registry Zot y Gateway API (5 min)
+### VUELTA 1: Infraestructura, Registry Zot y Gateway API (5 minutos)
+*Objetivo del auxiliar:* Validar que el clúster tenga los nodos activos, que el servicio se exponga vía Gateway API (con carnet) y que las imágenes provengan de Zot.
 
-> **Qué busca el auxiliar:** Verificar el clúster activo, que no uses Ingress tradicional sino Gateway API con tu carnet, y que las imágenes provengan de Zot.
-
-#### 1. Ejecutar en tu terminal:
+#### Comando 1.1: Nodos del Clúster
 ```bash
-# 1. Verificar clúster y nodos activos
 kubectl get nodes -o wide
 ```
-* **Lo que muestra la pantalla:** 3 nodos (`mumn-k8s-control-plane`, `mumn-k8s-worker`, `mumn-k8s-worker2`) en estado `Ready` versión `v1.32.2`.
-* **Lo que dices:** *"Ingeniero, aquí están los 3 nodos del clúster completamente operativos configurados en Linux"*.
+* **Salida esperada:** 3 nodos (`mumn-k8s-control-plane`, `mumn-k8s-worker`, `mumn-k8s-worker2`) en estado `Ready`.
+* **Lo que dices al evaluador:**
+  > *"Ingeniero, aquí están los 3 nodos de nuestro clúster de Kubernetes en estado Ready, con versión v1.32, simulando la topología de nodos de producción con control-plane y workers dedicados."*
 
-#### 2. Ejecutar en tu terminal:
+#### Comando 1.2: Gateway API y Rutas
 ```bash
-# 2. Verificar configuración del Gateway y las rutas
 kubectl get gateway,httproute -n mumn-k8s
 ```
-* **Lo que muestra la pantalla:**
-  - `gateway.gateway.networking.k8s.io/mumn-gateway` con `CLASS: eg` y `PROGRAMMED: True`.
-  - `httproute.gateway.networking.k8s.io/mumn-http-route` con la regla asociada.
-* **Lo que dices:** *"Utilizamos Kubernetes Gateway API con Envoy Gateway en sustitución de Ingress convencional para evitar penalizaciones. La ruta expuesta es `/grpc-202500177` con mi número de carnet"*.
+* **Salida esperada:**
+  - `gateway.gateway.networking.k8s.io/mumn-gateway` con `PROGRAMMED: True`.
+  - `httproute.gateway.networking.k8s.io/mumn-http-route` enlazado al Gateway.
+* **Lo que dices al evaluador:**
+  > *"Para cumplir con el requerimiento de Gateway API y evitar la penalización del 20% por usar Ingress convencional, utilizamos Envoy Gateway con Gateway API v1. La ruta expuesta configurada es `/grpc-202500177` mapeada a mi número de carnet, además de la ruta opcional para Dapr."*
 
-#### 3. Mostrar Pestaña de Navegador 2 (Zot Registry):
-* Muestra la pantalla `https://localhost:5000/v2/_catalog`.
-* **Demostrar el Artefacto OCI:** Ejecuta en la terminal para demostrar que Zot también almacena artefactos OCI:
+#### Pantalla 1.3: Mostrar Pestaña 2 del Navegador (Zot Registry)
+* Cambia a la pestaña de Zot (`https://localhost:5000/v2/_catalog`).
+* Muestra la lista de repositorios JSON:
+  `["api-rust", "go-consumer", "go-dep1", "go-dep2", "grafana", "military-input", "mumn-operator", "rabbitmq", "valkey"]`.
+* **Demostración de Artefacto OCI en Zot:** Ejecuta en la terminal para ganar los puntos completos de Zot:
   ```bash
   oras pull --ca-file zot/certs/server.crt zot-registry:5000/military-input:v1 -u admin -p admin123 -o /tmp/oci-eval
-  cat /tmp/oci-eval/military-traffic-input.json
+  cat /tmp/oci-eval/military-traffic-input.json | head -n 10
   ```
-* **Lo que dices:** *"Todas las imágenes y el artefacto OCI de datos de entrada se alojan y descargan de forma segura desde Zot con HTTPS y autenticación"*.
+* **Lo que dices al evaluador:**
+  > *"Todas las imágenes de los microservicios y además el artefacto OCI con el dataset militar fueron empaquetados y almacenados en nuestro Container Registry Zot con TLS HTTPS y autenticación básica."*
 
 ---
 
-### 🔹 VUELTA 2: Carga con Locust, API REST (Rust), gRPC y HPA (5 min)
+### VUELTA 2: Carga con Locust, API REST (Rust), gRPC Client/Server (Go) y HPA (5 minutos)
+*Objetivo del auxiliar:* Ver tráfico fluyendo en tiempo real, comunicación gRPC entre pods dobles de Go y el autoscalado HPA del pod de Rust.
 
-> **Qué busca el auxiliar:** Ver el flujo activo enviando datos, la API Rust escalando con HPA (>30% CPU) y los logs en tiempo real.
+#### Pantalla 2.1: Iniciar Tráfico en Locust
+* En la Pestaña 1 de Locust (`http://localhost:8089`), presiona el botón azul **`Start swarming`**.
+* Muestra la pestaña **Statistics**: Verás las peticiones a `/grpc-202500177` subiendo a ~60-110 req/s con **0.00% de fallos**.
+* **Lo que dices al evaluador:**
+  > *"Estamos inyectando tráfico concurrente con Locust enviando payloads JSON de reportes militares hacia el Gateway API en la ruta `/grpc-202500177`."*
 
-#### 1. Mostrar Pestaña de Navegador 1 (Locust):
-* Haz clic en el botón azul **`Start swarming`**.
-* Muestra la tabla de **Statistics**: Verás las peticiones a `/grpc-202500177` subiendo a ~60-100 req/s con **0 fallos (0.00%)**.
-
-#### 2. Ejecutar en tu terminal:
+#### Comando 2.2: Estado del HPA y Réplicas de Rust
 ```bash
-# 1. Estado del HPA y Pods de la API Rust
 kubectl get hpa,deployments -n mumn-k8s
 ```
-* **Lo que muestra la pantalla:** `api-rust-hpa` midiendo el uso de CPU (ej. `38%/30%`) y escalando el deployment `api-rust` de 1 a 2 y hasta 3 réplicas.
-* **Lo que dices:** *"El HPA está configurado con Metrics Server para monitorear el consumo de CPU de la API en Rust. Al superar el umbral del 30%, escala automáticamente hasta 3 réplicas"*.
+* **Salida esperada:**
+  - `api-rust-hpa` mostrando el consumo de CPU (subiendo por encima del 30% asignado, ej. `45%/30%`).
+  - `api-rust` escalando automáticamente de 1 a 2 o 3 réplicas.
+* **Lo que dices al evaluador:**
+  > *"El HPA está configurado con un target de CPU del 30%. Como Locust está generando carga constante, el Horizontal Pod Autoscaler detecta la métrica mediante Metrics Server y escala automáticamente el deployment de Rust hasta 3 réplicas."*
 
-#### 3. Ejecutar en tu terminal:
+#### Comando 2.3: Logs en Tiempo Real del Flujo gRPC
 ```bash
-# 2. Logs en tiempo real del flujo gRPC
-kubectl logs -l app=api-rust -n mumn-k8s --tail=10
+kubectl logs -l app=api-rust --tail=10 -n mumn-k8s
 ```
-* **Lo que muestra la pantalla:**
+* **Salida esperada:**
   ```text
   [API-RUST -> FLUJO gRPC] Reporte recibido: País=ESP | Aviones=42 | Barcos=19 | Fecha=2026-10-20...
   ```
-* **Demostrar la arquitectura de pods dobles:** Si te piden ver los servicios en Go:
+* **Si el evaluador pide ver los contenedores internos de Go:**
   ```bash
-  # Go Deployment 1 (2 contenedores: api-rest y grpc-client)
+  # Go Deployment 1: Contenedores api-rest y grpc-client
   kubectl logs -l app=go-deployment-1 -c grpc-client -n mumn-k8s --tail=5
 
-  # Go Deployment 2 (2 contenedores: grpc-server y rabbitmq-writer)
+  # Go Deployment 2: Contenedores grpc-server y rabbitmq-writer
   kubectl logs -l app=go-deployment-2 -c rabbitmq-writer -n mumn-k8s --tail=5
   ```
-* **Lo que dices:** *"Cumpliendo con la resolución del auxiliar en el foro, los Deployments de Go tienen 2 contenedores por Pod comunicándose por localhost"* .
+* **Lo que dices al evaluador:**
+  > *"Cumpliendo con la resolución del auxiliar en el foro, los deployments de Go implementan el patrón Pod Multi-contenedor: el contenedor cliente y el servidor se comunican localmente vía IPC/localhost y gRPC por el puerto 50051, antes de publicar hacia RabbitMQ."*
 
 ---
 
-### 🔹 VUELTA 3: Broker RabbitMQ, Consumer y Operator SDK (Helm-based) (5 min)
+### VUELTA 3: Broker RabbitMQ, Consumer y Operator SDK (Helm-based) (5 minutos)
+*Objetivo del auxiliar:* Comprobar que RabbitMQ es el broker central, que Valkey y Grafana son Custom Resources reconciliados por tu Operador de Kubernetes, y la persistencia en Valkey.
 
-> **Qué busca el auxiliar:** Verificar que Valkey y Grafana fueron creados como Custom Resources por tu propio Operator de Kubernetes, y que los datos se persisten en Valkey.
-
-#### 1. Ejecutar en tu terminal:
+#### Comando 3.1: Verificar CRDs e Instancias Creadas por el Operador
 ```bash
-# 1. Verificar Custom Resource Definitions (CRDs) e instancias creadas
-kubectl get crd | grep mumn.usac.edu.gt
+kubectl get crd
 kubectl get valkeyinstances,grafanainstances -n mumn-k8s
 ```
-* **Lo que muestra la pantalla:**
-  - `grafanainstances.mumn.usac.edu.gt`
-  - `valkeyinstances.mumn.usac.edu.gt`
+* **Salida esperada:**
+  - `grafanainstances.mumn.usac.edu.gt` y `valkeyinstances.mumn.usac.edu.gt`.
   - Instancias: `valkey-db` y `grafana-dashboard`.
-* **Lo que dices:** *"Construí un Operator de Kubernetes utilizando Operator SDK con el plugin de Helm. El Operator encapsula los Helm charts y reconcilia declarativamente tanto Valkey como Grafana"*.
+* **Lo que dices al evaluador:**
+  > *"Para evitar la penalización del 40% (20% Valkey + 20% Grafana), implementamos un Operator de Kubernetes utilizando Operator SDK con Helm. El operador contiene la lógica declarativa y reconcilia automáticamente las instancias CRD creando sus Pods, Services y PVCs correspondientes."*
 
-#### 2. Ejecutar en tu terminal:
+#### Comando 3.2: Verificar Pods de RabbitMQ y Consumer Go
 ```bash
-# 2. Verificar pods de RabbitMQ y Consumer Go
 kubectl get pods -n mumn-k8s
 ```
-* **Lo que muestra la pantalla:** Todos los pods en estado `Running`: `rabbitmq`, `go-consumer`, `valkey-db-valkey`, `grafana-server`.
+* **Salida esperada:** Pods en estado `Running`:
+  - `rabbitmq-...` (Broker)
+  - `go-consumer-...` (Consumidor)
+  - `valkey-db-valkey-...` (Base de Datos)
+  - `grafana-server-...` (Visualización)
+  - `mumn-operator-controller-manager-...` (Operador)
+* **Lo que dices al evaluador:**
+  > *"RabbitMQ opera con una cola durable (`mumn_queue`). El servicio `go-consumer` extrae los mensajes en paralelo, calcula estadísticas en streaming y persiste los datos de forma atómica en Valkey."*
 
-#### 3. Ejecutar en tu terminal:
+#### Comando 3.3: Inspeccionar Persistencia en Valkey
 ```bash
-# 3. Inspeccionar persistencia en Valkey
+# Obtener el pod de Valkey y consultar el tamaño de la base de datos
 VALKEY_POD=$(kubectl get pod -n mumn-k8s -l app=valkey-db-valkey -o jsonpath='{.items[0].metadata.name}')
 kubectl exec -it "$VALKEY_POD" -n mumn-k8s -- valkey-cli DBSIZE
 ```
-* **Lo que muestra la pantalla:** Un número mayor a 10 (las llaves activas en base de datos).
-* **Si te pide ver las llaves guardadas:**
+* **Salida esperada:** Un número positivo (ej. `12` o más llaves persistidas).
+* **Demostrar las llaves si te lo piden:**
   ```bash
   kubectl exec -it "$VALKEY_POD" -n mumn-k8s -- valkey-cli KEYS "*"
   ```
-* **Lo que dices:** *"Valkey cuenta con un PersistentVolumeClaim (PVC) de 1Gi gestionado por el Operador, garantizando persistencia de datos"*.
+* **Lo que dices al evaluador:**
+  > *"Valkey cuenta con un volumen persistente (PVC de 1Gi) respaldado en disco. Los reportes se almacenan en Streams (`reports_stream_<pais>`), Hashes (`global_stats`) y Sorted Sets (`top_warplanes_country`)."*
 
 ---
 
-### 🔹 VUELTA 4: Dashboard en Grafana y Alertas de Falco (8 min)
+### VUELTA 4: Dashboard en Grafana, Falco y Puntos Extra (8 minutos)
+*Objetivo del auxiliar:* Revisión visual completa del dashboard, métricas generales, top 5, métrica de tu carnet, alertas de Falco y Manual Técnico.
 
-> **Qué busca el auxiliar:** Comprobar visualmente las métricas en Grafana, tu país asignado (ESP), la serie temporal, la detección de intrusiones con Falco y el Manual Técnico.
+#### Pantalla 4.1: Mostrar Pestaña 3 del Navegador (Dashboard de Grafana)
+Abre la URL `http://localhost:3000/d/mumn-k8s` y guía al auxiliar por cada panel:
 
-#### 1. Mostrar Pestaña de Navegador 3 (Grafana Dashboard):
-Muéstrale cada sección del dashboard:
-* **Fila 1 (Tarjetas Numéricas):**
-  - `Max. Aviones en Aire` y `Min. Aviones en Aire` (Azul).
-  - `Max. Barcos en Mar` y `Min. Barcos en Mar` (Verde).
-* **Fila 2:**
-  - `Moda de Aviones en Aire` y `Moda de Barcos en Mar` (Tarjetas con números limpios).
-  - `Top 5 Países: Aviones en Aire` y `Top 5 Países: Barcos en Mar` (Barras horizontales con puntaje).
-* **Fila 3 (Tu Asignación Oficial de Carnet):**
-  - **Tarjeta Izquierda:** `PAÍS: ESP (#202500177) - Total Reportes` (con el total acumulado en rojo/naranja).
-  - **Gráfica de Líneas Derecha:** `Evolución Temporal del Tráfico - ESP (España)` (curvas de Aviones y Barcos evolucionando en el tiempo).
-* **Fila 4:** Gráficas de pastel (*Pie Charts*) con la distribución de los 5 países (`ESP`, `USA`, `RUS`, `CHN`, `GTM`).
+1. **Fila 1 - Métricas Globales:**
+   - `Max. Aviones en Aire` y `Min. Aviones en Aire` (Valores numéricos limpios).
+   - `Max. Barcos en Mar` y `Min. Barcos en Mar` (Valores numéricos limpios).
+2. **Fila 2 - Modas y Rankings:**
+   - `Moda de Aviones en Aire` y `Moda de Barcos en Mar` (Calculadas dinámicamente por frecuencia en Valkey).
+   - `Top 5 Países: Aviones en Aire` y `Top 5 Países: Barcos en Mar` (Barras horizontales ordenadas).
+3. **Fila 3 - Requerimiento de Carnet (`ESP` / `202500177`):**
+   - **Badge Izquierdo:** `PAÍS: ESP (#202500177) - Total Reportes` (Muestra el conteo acumulado de España).
+   - **Gráfica de Líneas Derecha:** `Evolución Temporal del Tráfico - ESP (España)` (Curvas continuas de aviones y barcos en serie de tiempo).
+4. **Fila 4 - Distribución:**
+   - Gráficas circulares (*Pie Charts*) con porcentajes de aviones y barcos por país (`ESP`, `USA`, `RUS`, `CHN`, `GTM`).
 
-#### 2. Demostración de Seguridad en Tiempo Real con Falco (15 Puntos):
-Dile al auxiliar: *"Ahora demostraré la regla personalizada de Falco para detectar accesos no autorizados a archivos confidenciales"*.
+---
 
-Ejecuta en la terminal:
+## PARTE 4: Puntos Extra - Flujo con Dapr (/dapr-202500177)
+
+El auxiliar revisará la ruta opcional de Dapr para puntos extra:
+
+#### Demostrar la Ruta en el Gateway API:
 ```bash
-# 1. Simular la intrusión leyendo el archivo protegido
+kubectl get httproute mumn-http-route -n mumn-k8s -o yaml | grep dapr-202500177
+```
+* **Salida esperada:**
+  ```yaml
+  value: /dapr-202500177
+  ```
+
+#### Probar el Flujo Dapr con un envío HTTP:
+```bash
+curl -fsS -X POST http://localhost:8080/dapr-202500177 \
+  -H "Content-Type: application/json" \
+  -d '{"country":"ESP","warplanes":50,"warships":25,"timestamp":"2026-10-20T12:00:00Z"}'
+```
+* **Salida esperada:** JSON con `{"status":"Enviado al flujo Dapr", ...}`.
+* **Ver el log en la API Rust:**
+  ```bash
+  kubectl logs -l app=api-rust -n mumn-k8s --tail=5 | grep DAPR
+  ```
+* **Lo que dices al evaluador:**
+  > *"Configuramos el endpoint `/dapr-202500177` tanto en las reglas de Envoy Gateway como en el enrutamiento de Actix-Web en Rust para soportar el flujo opcional de Dapr."*
+
+---
+
+## PARTE 5: Demostración de Seguridad en Vivo con Falco (15 Puntos)
+
+Dile al evaluador: *"Ahora demostraré la regla de seguridad personalizada creada en Falco para detectar accesos indebidos a archivos de inteligencia militar"*.
+
+#### 1. Simular la Intrusión en el Contenedor de Rust:
+```bash
 API_POD=$(kubectl get pod -n mumn-k8s -l app=api-rust -o jsonpath='{.items[0].metadata.name}')
 kubectl exec -n mumn-k8s "$API_POD" -- cat /app/secretos/codigos_nucleares.txt
-
-# 2. Ver la alerta interceptada en los logs de Falco
-kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --since=1m | grep "MUMN" | tail -n 1
 ```
-* **Lo que muestra la pantalla:**
+* **Salida:** Imprime el contenido sensible del archivo (`CODIGOS NUCLEARES CONFIDENCIALES`).
+
+#### 2. Mostrar la Alerta Interceptada por Falco en Kernel:
+```bash
+kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --since=2m | grep "MUMN" | tail -n 1
+```
+* **Salida esperada:**
   ```text
   Warning MUMN sensitive file read (user=root uid=0 command=cat /app/secretos/codigos_nucleares.txt file=/app/secretos/codigos_nucleares.txt container=api-rust) rule=MUMN Sensitive Nuclear Codes Read
   ```
-* **Lo que dices:** *"Falco opera mediante eBPF en el kernel de Linux. Al ejecutar `cat` en el archivo sensible, interceptó la syscall `openat` y emitió la alerta de seguridad en tiempo real con severidad Warning"*.
-
-#### 3. Mostrar el Manual Técnico en GitHub:
-Abre tu repositorio en GitHub y muestra que el archivo `MANUAL_TECNICO.md` y `README.md` están en la carpeta `proyecto3`, y que añadiste como colaboradores a `@JoseLorenzana272` y `@KINGR0X`.
+* **Lo que dices al evaluador:**
+  > *"Falco monitorea las syscalls del kernel mediante controladores eBPF. En el momento en que el proceso ejecutó la syscall `openat` sobre la ruta `/app/secretos/codigos_nucleares.txt`, Falco interceptó el evento y disparó de inmediato la alerta con severidad Warning."*
 
 ---
 
-## PARTE 4: Respuestas Rápidas para la Entrevista (10 Puntos)
+## PARTE 6: Banco de Preguntas Técnicas y Respuestas Clave
 
-Ten estas respuestas claras en la mente por si te preguntan:
+El auxiliar realizará preguntas técnicas para evaluar dominio (5 pts):
 
-1. **¿Por qué usamos Gateway API y no Ingress?**
-   * *Respuesta:* Gateway API es el estándar moderno de Kubernetes. Desacopla la infraestructura del enrutamiento de microservicios (`GatewayClass` + `Gateway` vs `HTTPRoute`) y soporta nativamente múltiples protocolos sin requerir anotaciones propietarias.
-2. **¿Cómo funciona el Operator de Kubernetes?**
-   * *Respuesta:* Extiende la API mediante CRDs (`ValkeyInstance` y `GrafanaInstance`). Tiene un bucle de reconciliación activo (*reconcile loop*) que vigila que el Deployment, Service y PVC coincidan siempre con la plantilla declarada en el Helm chart.
-3. **¿Cómo se comunican los 2 contenedores de Go?**
-   * *Respuesta:* Comparten el mismo network namespace dentro del Pod, comunicándose directamente por `localhost` con latencias de microsegundos mediante el patrón Sidecar/Ambassador.
-4. **¿Cómo escala el HPA?**
-   * *Respuesta:* El HPA consulta a `metrics-server` cada 15 segundos el promedio de CPU de los pods de Rust frente al target del 30%. Al recibir carga de Locust, calcula `ceil(currentReplicas * (currentUsage / targetUsage))` y aumenta las réplicas hasta 3.
+1. **¿Por qué usamos Gateway API en lugar de Ingress?**
+   * *Respuesta:* Gateway API es el sucesor oficial de Ingress en Kubernetes. Desacopla las responsabilidades: los administradores de infraestructura gestionan el `GatewayClass` y `Gateway`, mientras que los desarrolladores de aplicaciones gestionan sus `HTTPRoute`. Además, soporta enrutamiento avanzado por headers, paths y gRPC sin requerir anotaciones propietarias de cada proveedor.
+
+2. **¿Cómo funciona el Operator de Kubernetes que construiste?**
+   * *Respuesta:* Se construyó con Operator SDK usando el plugin de Helm. Define dos Custom Resource Definitions (`ValkeyInstance` y `GrafanaInstance`). El controlador corre un bucle de reconciliación activo (*Reconcile Loop*) que compara el estado deseado declarado en el CRD con el estado real del clúster, creando y manteniendo automáticamente los Deployments, Services y ConfigMaps correspondientes.
+
+3. **¿Cómo se comunican los 2 contenedores dentro del mismo Pod en Go?**
+   * *Respuesta:* Comparten el mismo Network Namespace (`netns`) y la interfaz loopback `127.0.0.1`. El contenedor `api-rest` recibe la petición HTTP y se comunica inmediatamente con `grpc-client` por `localhost:8082`. Igualmente en el Deployment 2, `grpc-server` se comunica con `rabbitmq-writer` por `localhost:8083`. Esto asegura latencias de microsegundos y simplifica la seguridad.
+
+4. **¿Cómo opera el Horizontal Pod Autoscaler (HPA)?**
+   * *Respuesta:* El HPA consulta periódicamente al Metrics Server el consumo de CPU de los Pods de la API Rust frente al target fijado en 30%. Cuando el tráfico de Locust eleva la utilización, el algoritmo del HPA calcula el número óptimo de réplicas y actualiza el subrecurso `scale` del Deployment, escalando de 1 a 3 réplicas.
+
+5. **¿Qué tipo de estructuras se utilizaron en Valkey?**
+   * *Respuesta:* Utilizamos **Hashes** (`global_stats`) para contadores y métricas agregadas (mínimo, máximo, moda), **Sorted Sets** (`top_warplanes_country` y `top_warships_country`) con puntajes para obtener el Top 5 ordenado en tiempo constante O(log(N) + M), y **Streams** (`reports_stream_<pais>`) para registrar las series temporales con timestamps nativos.
 
 ---
 
-## PARTE 5: Cómo Apagar Todo de Forma Segura Ahora Mismo
+## PARTE 7: Tabla de Penalizaciones Críticas y Distribución de Puntos
 
-Para dejar tu máquina limpia y fría, ejecuta esto:
+### Tabla de Penalizaciones (Evitadas al 100%):
+| Elemento Técnico | Penalización Oficial | Estado en Nuestro Proyecto |
+|---|---|---|
+| Uso de Valkey con Operador | -20% | Implementado con Operator SDK (Helm) |
+| Uso de Grafana con Operador | -20% | Implementado con Operator SDK (Helm) |
+| Uso de RabbitMQ | -20% | Implementado con cola durable `mumn_queue` |
+| Uso de Locust | -10% | Implementado con locustfile y script en Python |
+| Uso de Zot | -10% | Desplegado con HTTPS y artefacto OCI subido |
+| Gateway API (no Ingress) | -20% | Implementado con Envoy Gateway (`PROGRAMMED: True`) |
+| Conocimientos Prácticos | -15% | Cubierto con el banco de preguntas de la Parte 6 |
+| Asistencia | -15% | Estudiante presente puntualmente en su turno |
+
+### Distribución de Puntuación (Total: 100 Pts):
+* Arquitectura General Despliegue (Gateway API): **5 pts**
+* API Rest en Rust: **5 pts**
+* Servicios en Go (API/gRPC Client, gRPC Server/Writers): **10 pts**
+* Arquitectura General Despliegue en Zot: **10 pts**
+* Message Broker y Consumidor RabbitMQ: **10 pts**
+* Almacenamiento (Valkey): **10 pts**
+* Grafana (Dashboard Completo): **20 pts**
+* Falco (Seguridad y Alertas): **15 pts**
+* Pruebas de Carga, HPA y Análisis de Réplicas: **3 pts**
+* Manual Técnico y Guía de Instalación: **2 pts**
+* Respuestas a Preguntas del Evaluador: **5 pts**
+* Capacidad de Modificar y Justificar Código: **5 pts**
+
+---
+
+## PARTE 8: Cómo Apagar Todo de Forma Segura
+
+Cuando termines tus pruebas de práctica o el día de la calificación después de ser evaluado, apaga todo ejecutando:
 
 ```bash
-# 1. Detener procesos locales de port-forward y Locust
+# 1. Matar procesos de port-forward y Locust
 pkill -f "kubectl port-forward" 2>/dev/null || true
 pkill -f "locust" 2>/dev/null || true
 
-# 2. Detener los contenedores de Kind y Zot (sin borrar datos)
+# 2. Detener contenedores de Kind y Zot (¡Sin borrar datos ni el clúster!)
 docker stop zot-registry mumn-k8s-control-plane mumn-k8s-worker mumn-k8s-worker2
 ```
 
-*(Cuando vuelvas a prender tu computadora, tus datos en Valkey, tus imágenes en Zot y todo tu clúster estarán intactos; solo ejecutas la **Parte 1** de este guión).*
+> [!NOTE]
+> Al usar `docker stop`, todo el estado del clúster, los datos de Valkey en su volumen persistente, los certificados y las imágenes en Zot se conservan intactos en tu disco duro. Al volver a encenderlos con `docker start`, el sistema arrancará exactamente como lo dejaste.
