@@ -48,6 +48,9 @@ Cuando llegues a la universidad y enciendas tu laptop, abre tu terminal principa
 
 ### Paso 0.1: Iniciar Contenedores de Kubernetes y Zot
 ```bash
+# Asegurar que el puerto 3000 esté libre deteniendo contenedores antiguos ajenos
+docker stop grafana_dashboard 2>/dev/null || true
+
 # Iniciar los nodos de Kind y el registry Zot
 docker start zot-registry mumn-k8s-control-plane mumn-k8s-worker mumn-k8s-worker2
 
