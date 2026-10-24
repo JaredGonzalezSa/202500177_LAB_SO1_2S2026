@@ -45,7 +45,7 @@ spec:
             - name: ROLE
               value: "client"
             - name: GRPC_SERVER_ADDR
-              value: "go-deployment-2-svc:50051"
+              value: "go-deployment-2-svc.mumn-k8s.svc.cluster.local:50051"
           ports:
             - containerPort: 8082
           resources:
