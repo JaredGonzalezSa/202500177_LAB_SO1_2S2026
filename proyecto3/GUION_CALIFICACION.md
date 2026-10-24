@@ -66,11 +66,13 @@ kubectl get nodes -o wide
 # 2. Reiniciar deployments para sincronización limpia de conexiones
 kubectl rollout restart deployment -n mumn-k8s
 
-# 3. Esperar 20 segundos a que el reemplazo termine y confirmar estado Running
-sleep 20
+# 3. Esperar a que todos los pods terminen de sincronizarse y alcancen estado Ready
+kubectl wait --for=condition=ready pod --all -n mumn-k8s --timeout=60s
+
+# 4. Confirmar que todos los pods estén en Running
 kubectl get pods -n mumn-k8s
 ```
-*(Todos los pods: `api-rust`, `go-consumer`, `go-deployment-1`, `go-deployment-2`, `grafana-server`, `rabbitmq`, `valkey-db-valkey` deben mostrar `Running`).*
+*(Todos los pods: `api-rust`, `go-consumer`, `go-deployment-1`, `go-deployment-2`, `grafana-server`, `rabbitmq`, `valkey-db-valkey` mostrarán `Running` al 100%).*
 
 ### Paso 0.3: Asignar la IP al Gateway API
 ```bash
